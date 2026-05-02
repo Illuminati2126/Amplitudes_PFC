@@ -1,0 +1,396 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 13.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     14560,        388]
+NotebookOptionsPosition[     12948,        356]
+NotebookOutlinePosition[     13372,        372]
+CellTagsIndexPosition[     13329,        369]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["\<\
+Combination of lattice vector which cancel each other for polynomial terms\
+\>", "Title",
+ CellChangeTimes->{{3.985818295671528*^9, 
+  3.9858183250250497`*^9}},ExpressionUUID->"789479bd-863f-473e-a3f1-\
+bbcf56818fc1"],
+
+Cell["\<\
+
+The function is extremely simple. It is just testing all of the combination \
+possible of vector which their summation gives 0 (for arbitrarily number of \
+vector summed). Once, it did found one, it simply gives back the set of \
+vector which create this zero sums
+
+The code takes as input a list of vectors (L_list) which would be reciprocal \
+lattice vector (!don\[CloseCurlyQuote]t forget to include the complex \
+conjugate in this list!), and an integer (n) representing the number vector \
+summed between each other. 
+
+The output will be a series of list (of size n) which contain the set of \
+index. Those index are associated to the list of vector given as input \
+(L_list). As such, the output gives back of list of all of the sets of index \
+which their summation gives a 0 vector. \
+\>", "Text",
+ CellChangeTimes->{{3.977946026364254*^9, 3.977946105559329*^9}, {
+  3.977946147370685*^9, 3.977946242271099*^9}, {3.9858183347600465`*^9, 
+  3.9858185773624573`*^9}, {3.985818627257204*^9, 
+  3.9858187291530824`*^9}},ExpressionUUID->"ac098150-9f26-4ca2-80ac-\
+cea754e2b18b"],
+
+Cell[BoxData[
+ RowBox[{"\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "CombinationsSummingToZeroIndices", "]"}], ";"}],
+    "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"Options", "[", "CombinationsSummingToZeroIndices", "]"}], "=", 
+     RowBox[{"{", 
+      RowBox[{"\"\<AllowRepeats\>\"", "->", "True"}], "  ", 
+      RowBox[{"(*", 
+       RowBox[{
+        RowBox[{"False", "=", 
+         RowBox[{"distinct", " ", "indices", " ", "only"}]}], ";", 
+        RowBox[{"True", "=", 
+         RowBox[{"multisets", " ", 
+          RowBox[{"(", 
+           RowBox[{"repeats", " ", "allowed"}], ")"}]}]}]}], "*)"}], "}"}]}], 
+    ";"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"CombinationsSummingToZeroIndices", "[", 
+      RowBox[{"L_List", ",", 
+       RowBox[{"r_Integer", "?", "Positive"}], ",", 
+       RowBox[{"OptionsPattern", "[", "]"}]}], "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"n", "=", 
+          RowBox[{"Length", "[", "L", "]"}]}], ",", "zero", ",", 
+         "allowRepeats", ",", "combos"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"n", "==", "0"}], "||", 
+           RowBox[{"r", "<", "1"}]}], ",", 
+          RowBox[{"Return", "[", 
+           RowBox[{"{", "}"}], "]"}]}], "]"}], ";", "\[IndentingNewLine]", 
+        RowBox[{"allowRepeats", "=", 
+         RowBox[{"OptionValue", "[", "\"\<AllowRepeats\>\"", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", "allowRepeats"}], "&&", 
+           RowBox[{"r", ">", "n"}]}], ",", 
+          RowBox[{"Return", "[", 
+           RowBox[{"{", "}"}], "]"}]}], "]"}], ";", 
+        RowBox[{"(*", 
+         RowBox[{
+         "impossible", " ", "to", " ", "pick", " ", "r", " ", "distinct", " ",
+           "indices"}], "*)"}], 
+        RowBox[{"(*", 
+         RowBox[{
+         "expected", " ", "zero", " ", "vector", " ", "of", " ", "same", " ", 
+          "dimension", " ", "as", " ", "elements", " ", "of", " ", "L"}], 
+         "*)"}], 
+        RowBox[{"zero", "=", 
+         RowBox[{"ConstantArray", "[", 
+          RowBox[{"0", ",", 
+           RowBox[{"Length", "[", 
+            RowBox[{"First", "[", "L", "]"}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"combos", "=", 
+         RowBox[{"If", "[", 
+          RowBox[{"allowRepeats", ",", 
+           RowBox[{"(*", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"non", "-", 
+                RowBox[{"decreasing", " ", "r"}], "-", 
+                RowBox[{"tuples", " ", "i1"}]}], "<=", "i2", "<="}], "..."}], 
+             "<=", 
+             RowBox[{"ir", " ", 
+              RowBox[{"(", 
+               RowBox[{"each", " ", "multiset", " ", "exactly", " ", "once"}],
+                ")"}]}]}], "*)"}], 
+           RowBox[{"Select", "[", 
+            RowBox[{
+             RowBox[{"Tuples", "[", 
+              RowBox[{
+               RowBox[{"Range", "[", "n", "]"}], ",", 
+               RowBox[{"{", "r", "}"}]}], "]"}], ",", 
+             RowBox[{
+              RowBox[{"OrderedQ", "[", "#", "]"}], "&"}]}], "]"}], ",", 
+           RowBox[{"(*", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"distinct", "-", 
+                RowBox[{"index", " ", "combinations", " ", "i1"}]}], "<", 
+               "i2", "<"}], "..."}], "<", "ir"}], "*)"}], 
+           RowBox[{"Subsets", "[", 
+            RowBox[{
+             RowBox[{"Range", "[", "n", "]"}], ",", 
+             RowBox[{"{", "r", "}"}]}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{"exact", " ", "test", " ", "for", " ", 
+          RowBox[{"integer", "/", "symbolic"}], " ", "vectors"}], "*)"}], 
+        RowBox[{"Select", "[", 
+         RowBox[{"combos", ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Total", "[", 
+             RowBox[{"L", "[", 
+              RowBox[{"[", "#", "]"}], "]"}], "]"}], "===", "zero"}], "&"}]}],
+          "]"}]}]}], "]"}]}], ";"}], "\n"}]}]], "Input",
+ CellChangeTimes->{{3.9779460134150467`*^9, 3.977946014116493*^9}, {
+  3.977946122831318*^9, 3.9779461233322573`*^9}, {3.986644921205782*^9, 
+  3.986644924387686*^9}, {3.986645102632929*^9, 3.9866451992029204`*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"93214b0e-634d-4ece-9268-22d406f614bc"],
+
+Cell["\<\
+
+This is a simple example of how this codes works. Here two type of crystal \
+are studied, a stripe phase (2 lattice vectors) and a triangular phase (4 \
+lattice vectors). \
+\>", "Text",
+ CellChangeTimes->{{3.985818178467755*^9, 
+  3.9858182610022955`*^9}},ExpressionUUID->"701c9cc1-368b-45f6-947b-\
+f60337cc2c20"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"Triangular", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "1", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"-", "1"}], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"1", "/", 
+         RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", "1"}], ",", 
+        RowBox[{
+         RowBox[{"-", "1"}], "/", 
+         RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"2", "/", 
+         RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{
+         RowBox[{"-", "2"}], "/", 
+         RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}]}], "}"}]}], 
+   ";"}], "\[IndentingNewLine]"}]], "Input",
+ CellChangeTimes->{
+  3.9776762282190113`*^9, {3.981628958370748*^9, 3.981629062460102*^9}, {
+   3.981629118867043*^9, 3.981629119390875*^9}, {3.9866452567347755`*^9, 
+   3.9866452576646*^9}},
+ CellLabel->"In[4]:=",ExpressionUUID->"095a6d8e-cc35-4a90-bcf5-14cafbbb2da4"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"CombinationsSummingToZeroIndices", "[", 
+    RowBox[{"Triangular", ",", "2"}], "]"}], "\[IndentingNewLine]", 
+   RowBox[{"CombinationsSummingToZeroIndices", "[", 
+    RowBox[{"Triangular", ",", "3"}], "]"}], "\[IndentingNewLine]", 
+   RowBox[{"CombinationsSummingToZeroIndices", "[", 
+    RowBox[{"Triangular", ",", "4"}], "]"}], 
+   "\[IndentingNewLine]"}]}]], "Input",
+ CellChangeTimes->{{3.9816290649971147`*^9, 3.9816290816806774`*^9}, {
+  3.9866452610880785`*^9, 3.9866452630249987`*^9}},
+ CellLabel->"In[5]:=",ExpressionUUID->"2802345a-b2d2-4515-9025-799dab878b9b"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"5", ",", "6"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{
+  3.981629082501952*^9, {3.9866452422159452`*^9, 3.9866452843546906`*^9}, 
+   3.9866453557867827`*^9},
+ CellLabel->"Out[5]=",ExpressionUUID->"e03d4b69-7388-4638-8493-429df5ca47f6"],
+
+Cell[BoxData[
+ RowBox[{"{", "}"}]], "Output",
+ CellChangeTimes->{
+  3.981629082501952*^9, {3.9866452422159452`*^9, 3.9866452843546906`*^9}, 
+   3.9866453557879095`*^9},
+ CellLabel->"Out[6]=",ExpressionUUID->"a976c561-dc9a-4cc3-920a-60cb4266868d"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "1", ",", "2", ",", "2"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "3", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "5", ",", "6"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "3", ",", "4", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "4", ",", "5", ",", "6"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"5", ",", "5", ",", "6", ",", "6"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{
+  3.981629082501952*^9, {3.9866452422159452`*^9, 3.9866452843546906`*^9}, 
+   3.9866453557900376`*^9},
+ CellLabel->"Out[7]=",ExpressionUUID->"d1f9807e-f2f0-45bf-8603-6885927d0df2"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"TriAndStripe", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"-", "1"}], ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", 
+       RowBox[{"1", "/", 
+        RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"-", "1"}], ",", 
+       RowBox[{
+        RowBox[{"-", "1"}], "/", 
+        RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", 
+       RowBox[{"2", "/", 
+        RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", 
+       RowBox[{
+        RowBox[{"-", "2"}], "/", 
+        RowBox[{"Sqrt", "[", "3", "]"}]}], ",", "0"}], "}"}]}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"CombinationsSummingToZeroIndices", "[", 
+  RowBox[{"TriAndStripe", ",", "2"}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"CombinationsSummingToZeroIndices", "[", 
+  RowBox[{"TriAndStripe", ",", "3"}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"CombinationsSummingToZeroIndices", "[", 
+  RowBox[{"TriAndStripe", ",", "4"}], "]"}], "\[IndentingNewLine]"}], "Input",
+ CellChangeTimes->{{3.981629126965296*^9, 3.981629142551532*^9}, {
+  3.9866452700120797`*^9, 3.9866452736842065`*^9}},
+ CellLabel->"In[8]:=",ExpressionUUID->"1f97165e-238b-433e-a360-60be41e1c2df"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"5", ",", "6"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{3.981629143232293*^9, 3.9866452746194363`*^9, 
+  3.9866453628231173`*^9},
+ CellLabel->"Out[9]=",ExpressionUUID->"b440a09b-407b-4311-9836-7b652da6cfb2"],
+
+Cell[BoxData[
+ RowBox[{"{", "}"}]], "Output",
+ CellChangeTimes->{3.981629143232293*^9, 3.9866452746194363`*^9, 
+  3.986645362825632*^9},
+ CellLabel->"Out[10]=",ExpressionUUID->"3f902b2d-060a-40ec-b300-da2a6cbfe291"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "1", ",", "2", ",", "2"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "3", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "5", ",", "6"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "3", ",", "4", ",", "4"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "4", ",", "5", ",", "6"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"5", ",", "5", ",", "6", ",", "6"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{3.981629143232293*^9, 3.9866452746194363`*^9, 
+  3.9866453628281493`*^9},
+ CellLabel->"Out[11]=",ExpressionUUID->"54d51a8d-1bfa-4159-9165-297819bd04cf"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1440., 733.5},
+WindowMargins->{{Automatic, -5.400000000000091}, {Automatic, -6.75}},
+FrontEndVersion->"13.0 for Microsoft Windows (64-bit) (February 4, 2022)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"674dfa2f-8106-4975-899c-0d634362b7c6"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 227, 5, 98, "Title",ExpressionUUID->"789479bd-863f-473e-a3f1-bbcf56818fc1"],
+Cell[810, 29, 1092, 21, 219, "Text",ExpressionUUID->"ac098150-9f26-4ca2-80ac-cea754e2b18b"],
+Cell[1905, 52, 4525, 115, 238, "Input",ExpressionUUID->"93214b0e-634d-4ece-9268-22d406f614bc"],
+Cell[6433, 169, 324, 8, 58, "Text",ExpressionUUID->"701c9cc1-368b-45f6-947b-f60337cc2c20"],
+Cell[6760, 179, 1235, 35, 48, "Input",ExpressionUUID->"095a6d8e-cc35-4a90-bcf5-14cafbbb2da4"],
+Cell[CellGroupData[{
+Cell[8020, 218, 641, 12, 105, "Input",ExpressionUUID->"2802345a-b2d2-4515-9025-799dab878b9b"],
+Cell[8664, 232, 431, 12, 32, "Output",ExpressionUUID->"e03d4b69-7388-4638-8493-429df5ca47f6"],
+Cell[9098, 246, 246, 5, 32, "Output",ExpressionUUID->"a976c561-dc9a-4cc3-920a-60cb4266868d"],
+Cell[9347, 253, 728, 18, 32, "Output",ExpressionUUID->"d1f9807e-f2f0-45bf-8603-6885927d0df2"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[10112, 276, 1484, 38, 105, "Input",ExpressionUUID->"1f97165e-238b-433e-a360-60be41e1c2df"],
+Cell[11599, 316, 401, 11, 32, "Output",ExpressionUUID->"b440a09b-407b-4311-9836-7b652da6cfb2"],
+Cell[12003, 329, 215, 4, 32, "Output",ExpressionUUID->"3f902b2d-060a-40ec-b300-da2a6cbfe291"],
+Cell[12221, 335, 699, 17, 32, "Output",ExpressionUUID->"54d51a8d-1bfa-4159-9165-297819bd04cf"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
